@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novu — Relatório de Análise</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #c8f135;
+    --accent2: #f1c035;
+    --text: #f0f0f0;
+    --muted: #666;
+    --danger: #ff4d4d;
+    --warning: #ffaa00;
+    --success: #4dff91;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    padding: 32px 40px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--text); }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 100px;
+  }
+
+  /* ---- MAIN ---- */
+  main {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* STEPS */
+  .steps-indicator {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 40px;
+  }
+
+  .step-dot {
+    height: 3px;
+    flex: 1;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+
+  .step-dot.active { background: var(--accent); }
+  .step-dot.done { background: var(--accent); opacity: 0.4; }
+
+  /* SECTION TITLE */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(26px, 5vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  /* FORM STEP */
+  .form-step {
+    display: none;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .form-step.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* INPUT */
+  .field {
+    margin-bottom: 24px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="text"]::placeholder, textarea::placeholder {
+    color: var(--muted);
+  }
+
+  /* SCORE SELECTOR */
+  .score-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .score-group:focus-within {
+    border-color: var(--accent);
+  }
+
+  .score-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .score-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .score-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .score-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .score-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .score-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0a;
+  }
+
+  .score-label-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .score-label-row span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* BUTTON */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #0a0a0a;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 28px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn:hover {
+    background: #d4f74a;
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    margin-right: 12px;
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface);
+    color: var(--text);
+    transform: none;
+  }
+
+  /* ---- REPORT OUTPUT ---- */
+  #report-output {
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .report-header {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .report-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: var(--accent);
+    opacity: 0.06;
+    border-radius: 50%;
+  }
+
+  .report-meta {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .report-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+
+  .report-handle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .score-overall {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .score-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .score-big.low { color: var(--danger); }
+  .score-big.mid { color: var(--warning); }
+  .score-big.high { color: var(--success); }
+
+  .score-info small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .score-info strong {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* CRITERIA CARDS */
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  @media(max-width: 560px) {
+    .criteria-grid { grid-template-columns: 1fr; }
+  }
+
+  .criteria-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .criteria-name {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .criteria-score-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .criteria-score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+  }
+
+  .criteria-score-num.low { color: var(--danger); }
+  .criteria-score-num.mid { color: var(--warning); }
+  .criteria-score-num.high { color: var(--success); }
+
+  .bar-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+  }
+
+  .bar-fill.low { background: var(--danger); }
+  .bar-fill.mid { background: var(--warning); }
+  .bar-fill.high { background: var(--success); }
+
+  .criteria-obs {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* OPORTUNIDADES */
+  .opp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .opp-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .opp-card h3::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .opp-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opp-list li {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .opp-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* FOOTER REPORT */
+  .report-footer {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+  }
+
+  .report-footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 16px;
+  }
+
+  .report-footer p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 16px;
+  }
+
+  .print-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media print {
+    header, .steps-indicator, .print-btn { display: none; }
+    body { background: white; color: black; }
+    .report-header, .criteria-card, .opp-card {
+      border-color: #ccc;
+      background: #fafafa;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Novu<span>.</span></div>
+  <div class="badge">Análise de Perfil</div>
+</header>
+
+<main>
+
+  <!-- STEPS INDICATOR -->
+  <div class="steps-indicator" id="steps-indicator">
+    <div class="step-dot active" id="dot-0"></div>
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+  </div>
+
+  <!-- STEP 0: INFO BÁSICA -->
+  <div class="form-step active" id="step-0">
+    <div class="section-label">Etapa 01 / 04</div>
+    <h1>Dados do cliente</h1>
+    <p class="subtitle">Comece pelo básico. Esses dados vão aparecer no relatório final.</p>
+
+    <div class="field">
+      <label>Nome do negócio</label>
+      <input type="text" id="nome-negocio" placeholder="Ex: Loja da Maria">
+    </div>
+    <div class="field">
+      <label>@ do Instagram</label>
+      <input type="text" id="instagram" placeholder="@nomedaperfil">
+    </div>
+    <div class="field">
+      <label>Segmento / Nicho</label>
+      <input type="text" id="segmento" placeholder="Ex: Loja de roupas femininas">
+    </div>
+    <div class="field">
+      <label>Cidade</label>
+      <input type="text" id="cidade" placeholder="Ex: Campina Grande">
+    </div>
+
+    <button class="btn" onclick="nextStep(0)">Próximo →</button>
+  </div>
+
+  <!-- STEP 1: NOTAS DOS CRITÉRIOS -->
+  <div class="form-step" id="step-1">
+    <div class="section-label">Etapa 02 / 04</div>
+    <h1>Avalie cada critério</h1>
+    <p class="subtitle">Dê uma nota de 1 a 10 para cada área. Seja honesto — isso vai gerar o diagnóstico.</p>
+
+    <div class="score-group">
+      <div class="score-title">Bio</div>
+      <div class="score-desc">A bio está clara, tem CTA, contato e descreve bem o negócio?</div>
+      <div class="score-options" id="scores-bio"></div>
+      <div class="score-label-row"><span>Muito fraco</span><span>Excelente</span></div>
+    </div>
+
+    <div class="score-group">
+      <div class="score-title">Feed / Visual</div>
+      <div class="score-desc">Tem identidade visual consistente? As fotos têm qualidade e padrão?</div>
+      <div class="score-options" id="scores-feed"></div>
+      <div class="score-label-row"><span>Muito fraco</span><span>Excelente</span></div>
+    </div>
+
+    <div class="score-group">
+      <div class="score-title">Frequência de Posts</div>
+      <div class="score-desc">Posta com regularidade? Quantas vezes por semana em média?</div>
+      <div class="score-options" id="scores-freq"></div>
+      <div class="score-label-row"><span>Muito fraco</span><span>Excelente</span></div>
+    </div>
+
+    <div class="score-group">
+      <div class="score-title">Tipo de Conteúdo</div>
+      <div class="score-desc">Só vende ou também educa, entretém e gera conexão?</div>
+      <div class="score-options" id="scores-conteudo"></div>
+      <div class="score-label-row"><span>Muito fraco</span><span>Excelente</span></div>
+    </div>
+
+    <div class="score-group">
+      <div class="score-title">Engajamento</div>
+      <div class="score-desc">Curtidas, comentários, salvamentos e interações são razoáveis pro tamanho do perfil?</div>
+      <div class="score-options" id="scores-eng"></div>
+      <div class="score-label-row"><span>Muito fraco</span><span>Excelente</span></div>
+    </div>
+
+    <button class="btn-ghost btn" onclick="prevStep(1)">← Voltar</button>
+    <button class="btn" onclick="nextStep(1)">Próximo →</button>
+  </div>
+
+  <!-- STEP 2: OBSERVAÇÕES -->
+  <div class="form-step" id="step-2">
+    <div class="section-label">Etapa 03 / 04</div>
+    <h1>Observações & oportunidades</h1>
+    <p class="subtitle">Adicione detalhes para cada critério e as 3 principais oportunidades de melhoria.</p>
+
+    <div class="field">
+      <label>Observação — Bio</label>
+      <textarea id="obs-bio" rows="2" placeholder="Ex: Bio sem CTA, não tem link de contato, descrição confusa..."></textarea>
+    </div>
+    <div class="field">
+      <label>Observação — Feed / Visual</label>
+      <textarea id="obs-feed" rows="2" placeholder="Ex: Fotos sem padrão, mistura de fundos, sem identidade visual..."></textarea>
+    </div>
+    <div class="field">
+      <label>Observação — Frequência</label>
+      <textarea id="obs-freq" rows="2" placeholder="Ex: Último post há 2 semanas, postagem irregular..."></textarea>
+    </div>
+    <div class="field">
+      <label>Observação — Tipo de Conteúdo</label>
+      <textarea id="obs-conteudo" rows="2" placeholder="Ex: 100% promocional, sem conteúdo de valor ou bastidores..."></textarea>
+    </div>
+    <div class="field">
+      <label>Observação — Engajamento</label>
+      <textarea id="obs-eng" rows="2" placeholder="Ex: Média de 3 curtidas por post com 800 seguidores..."></textarea>
+    </div>
+
+    <div class="field" style="margin-top:8px;">
+      <label>🔑 Oportunidade 1</label>
+      <input type="text" id="opp1" placeholder="Ex: Criar identidade visual com paleta e tipografia definidas">
+    </div>
+    <div class="field">
+      <label>🔑 Oportunidade 2</label>
+      <input type="text" id="opp2" placeholder="Ex: Adicionar CTA e link de WhatsApp na bio">
+    </div>
+    <div class="field">
+      <label>🔑 Oportunidade 3</label>
+      <input type="text" id="opp3" placeholder="Ex: Criar calendário de conteúdo com 3 posts semanais">
+    </div>
+
+    <button class="btn-ghost btn" onclick="prevStep(2)">← Voltar</button>
+    <button class="btn" onclick="nextStep(2)">Gerar Relatório ✦</button>
+  </div>
+
+  <!-- STEP 3: GERADO -->
+  <div class="form-step" id="step-3" style="text-align:center; padding: 40px 0;">
+    <div class="section-label">Tudo pronto</div>
+    <h1>Relatório gerado!</h1>
+    <p class="subtitle">Confira o diagnóstico completo abaixo.</p>
+  </div>
+
+  <!-- REPORT OUTPUT -->
+  <div id="report-output">
+
+    <div class="report-header">
+      <div class="report-meta">Diagnóstico de Presença Digital · Novu</div>
+      <div class="report-title" id="r-nome"></div>
+      <div class="report-handle" id="r-handle"></div>
+      <div class="report-meta" id="r-meta"></div>
+      <br>
+      <div class="score-overall">
+        <div class="score-big" id="r-score-total"></div>
+        <div class="score-info">
+          <small>Nota geral</small>
+          <strong id="r-score-label"></strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="criteria-grid" id="r-criteria-grid"></div>
+
+    <div class="opp-card">
+      <h3>Oportunidades identificadas</h3>
+      <ul class="opp-list" id="r-opp-list"></ul>
+    </div>
+
+    <div class="report-footer">
+      <div>
+        <div class="report-footer-logo">Novu.</div>
+        <p>Diagnóstico elaborado pela equipe Novu · Marketing Local</p>
+      </div>
+    </div>
+
+    <button class="print-btn" onclick="window.print()">⎙ Imprimir / Salvar PDF</button>
+    <button class="print-btn" style="margin-left:8px" onclick="resetForm()">↺ Novo Relatório</button>
+
+  </div>
+
+</main>
+
+<script>
+  // Build score buttons
+  const scoreFields = [
+    { id: 'bio',      label: 'Bio' },
+    { id: 'feed',     label: 'Feed/Visual' },
+    { id: 'freq',     label: 'Frequência' },
+    { id: 'conteudo', label: 'Tipo de Conteúdo' },
+    { id: 'eng',      label: 'Engajamento' },
+  ];
+
+  scoreFields.forEach(f => {
+    const container = document.getElementById('scores-' + f.id);
+    for (let i = 1; i <= 10; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'score-btn';
+      btn.textContent = i;
+      btn.dataset.value = i;
+      btn.onclick = () => selectScore(f.id, i);
+      container.appendChild(btn);
+    }
+  });
+
+  const scores = { bio: 0, feed: 0, freq: 0, conteudo: 0, eng: 0 };
+
+  function selectScore(field, value) {
+    scores[field] = value;
+    const container = document.getElementById('scores-' + field);
+    container.querySelectorAll('.score-btn').forEach(btn => {
+      btn.classList.toggle('selected', parseInt(btn.dataset.value) === value);
+    });
+  }
+
+  let currentStep = 0;
+
+  function nextStep(from) {
+    if (from === 0) {
+      if (!document.getElementById('nome-negocio').value.trim()) {
+        alert('Por favor, preencha o nome do negócio.');
+        return;
+      }
+    }
+    if (from === 1) {
+      const missing = scoreFields.find(f => scores[f.id] === 0);
+      if (missing) {
+        alert('Por favor, dê uma nota para todos os critérios.');
+        return;
+      }
+    }
+    if (from === 2) {
+      generateReport();
+      showStep(3);
+      return;
+    }
+    showStep(from + 1);
+  }
+
+  function prevStep(from) { showStep(from - 1); }
+
+  function showStep(n) {
+    document.querySelectorAll('.form-step').forEach((el, i) => {
+      el.classList.toggle('active', i === n);
+    });
+    document.querySelectorAll('.step-dot').forEach((dot, i) => {
+      dot.classList.remove('active', 'done');
+      if (i < n) dot.classList.add('done');
+      if (i === n) dot.classList.add('active');
+    });
+    currentStep = n;
+  }
+
+  function scoreClass(s) {
+    if (s <= 4) return 'low';
+    if (s <= 6) return 'mid';
+    return 'high';
+  }
+
+  function scoreLabel(avg) {
+    if (avg <= 3) return 'Presença crítica';
+    if (avg <= 5) return 'Abaixo do esperado';
+    if (avg <= 7) return 'Em desenvolvimento';
+    if (avg <= 8.5) return 'Boa presença';
+    return 'Referência local';
+  }
+
+  function generateReport() {
+    const nome = document.getElementById('nome-negocio').value;
+    const handle = document.getElementById('instagram').value || '—';
+    const segmento = document.getElementById('segmento').value || '—';
+    const cidade = document.getElementById('cidade').value || '—';
+
+    const total = Math.round((scores.bio + scores.feed + scores.freq + scores.conteudo + scores.eng) / 5 * 10) / 10;
+    const cls = scoreClass(total);
+
+    document.getElementById('r-nome').textContent = nome;
+    document.getElementById('r-handle').textContent = handle;
+    document.getElementById('r-meta').textContent = segmento + ' · ' + cidade;
+    document.getElementById('r-score-total').textContent = total.toFixed(1);
+    document.getElementById('r-score-total').className = 'score-big ' + cls;
+    document.getElementById('r-score-label').textContent = scoreLabel(total);
+
+    const grid = document.getElementById('r-criteria-grid');
+    grid.innerHTML = '';
+
+    const criteriaData = [
+      { key: 'bio',      label: 'Bio',              obsId: 'obs-bio' },
+      { key: 'feed',     label: 'Feed / Visual',    obsId: 'obs-feed' },
+      { key: 'freq',     label: 'Frequência',       obsId: 'obs-freq' },
+      { key: 'conteudo', label: 'Tipo de Conteúdo', obsId: 'obs-conteudo' },
+      { key: 'eng',      label: 'Engajamento',      obsId: 'obs-eng' },
+    ];
+
+    criteriaData.forEach(c => {
+      const s = scores[c.key];
+      const cc = scoreClass(s);
+      const obs = document.getElementById(c.obsId).value || 'Sem observações adicionais.';
+      const pct = (s / 10) * 100;
+
+      grid.innerHTML += `
+        <div class="criteria-card">
+          <div class="criteria-name">${c.label}</div>
+          <div class="criteria-score-row">
+            <div class="criteria-score-num ${cc}">${s}</div>
+            <small style="color:var(--muted);font-size:12px;">/10</small>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${cc}" style="width:${pct}%"></div></div>
+          <div class="criteria-obs">${obs}</div>
+        </div>
+      `;
+    });
+
+    const opp1 = document.getElementById('opp1').value;
+    const opp2 = document.getElementById('opp2').value;
+    const opp3 = document.getElementById('opp3').value;
+    const oppList = document.getElementById('r-opp-list');
+    oppList.innerHTML = '';
+    [opp1, opp2, opp3].filter(Boolean).forEach(o => {
+      oppList.innerHTML += `<li>${o}</li>`;
+    });
+
+    document.getElementById('report-output').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('report-output').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+  }
+
+  function resetForm() {
+    document.getElementById('nome-negocio').value = '';
+    document.getElementById('instagram').value = '';
+    document.getElementById('segmento').value = '';
+    document.getElementById('cidade').value = '';
+    scoreFields.forEach(f => {
+      scores[f.id] = 0;
+      document.querySelectorAll('#scores-' + f.id + ' .score-btn').forEach(b => b.classList.remove('selected'));
+    });
+    ['bio','feed','freq','conteudo','eng'].forEach(id => {
+      document.getElementById('obs-' + id).value = '';
+    });
+    ['opp1','opp2','opp3'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('report-output').style.display = 'none';
+    showStep(0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
